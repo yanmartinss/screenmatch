@@ -28,7 +28,7 @@ public class Serie {
 
     private String sinopse;
 
-    @OneToMany(mappedBy = "serie", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "serie", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Episodio> episodios = new ArrayList<Episodio>();
 
     public Serie() {}
@@ -130,6 +130,7 @@ public class Serie {
                 ", rate=" + rate +
                 ", actors='" + actors + '\'' +
                 ", poster='" + poster + '\'' +
-                ", sinopse='" + sinopse + '\'';
-    }
+                ", sinopse='" + sinopse + '\'' +
+                ", episodios='" + episodios + '\'';
+                }
 }

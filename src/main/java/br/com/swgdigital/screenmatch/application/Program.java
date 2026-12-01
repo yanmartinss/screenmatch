@@ -37,6 +37,8 @@ public class Program {
                 1 - Buscar séries
                 2 - Buscar episódios
                 3 - Listar séries buscadas
+                4 - Buscar série por título
+                5 - Buscar séries por ator
                 
                 0 - Sair                                 
                 """;
@@ -54,6 +56,12 @@ public class Program {
                     break;
                 case 3:
                     listarSeriesBuscadas();
+                    break;
+                case 4:
+                    buscarSeriePorTitulo();
+                    break;
+                case 5:
+                    buscarSeriesPorAtor();
                     break;
                 case 0:
                     IO.println("Saindo...");
@@ -122,6 +130,31 @@ public class Program {
         series.stream()
                 .sorted(Comparator.comparing(Serie::getGenre))
                 .forEach(IO::println);
+    }
+
+    private void buscarSeriePorTitulo() {
+        IO.println("Escolha uma série pelo nome:");
+        String nomeSerie = sc.nextLine();
+        Optional<Serie> serieBuscada = serieRepository.findByTitleContainingIgnoreCase(nomeSerie);
+
+        if (serieBuscada.isPresent()) {
+            IO.println("Dados da série: " + serieBuscada.get());
+        } else {
+            IO.println("Série não encontrada!");
+        }
+    }
+
+    private void buscarSeriesPorAtor() {
+        IO.println("Escolha um ator pra buscar as séries:");
+        String nomeAutor = sc.nextLine();
+
+        IO.println("Avaliação mínima: ");
+        Double minRate =  sc.nextDouble();
+
+        List<Serie> seriesEncontradas = serieRepository.findByActorsContainingIgnoreCaseAndRateGreaterThanEqual(nomeAutor, minRate);
+
+        IO.println("Séries em que " + nomeAutor + " trabalhou:");
+        seriesEncontradas.forEach(s -> IO.println(s.getTitle() + " avaliação: " + s.getRate()));
     }
 
 }
