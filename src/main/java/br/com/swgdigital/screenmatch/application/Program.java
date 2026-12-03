@@ -1,9 +1,6 @@
 package br.com.swgdigital.screenmatch.application;
 
-import br.com.swgdigital.screenmatch.model.DadosSerie;
-import br.com.swgdigital.screenmatch.model.DadosTemporada;
-import br.com.swgdigital.screenmatch.model.Episodio;
-import br.com.swgdigital.screenmatch.model.Serie;
+import br.com.swgdigital.screenmatch.model.*;
 import br.com.swgdigital.screenmatch.repository.SerieRepository;
 import br.com.swgdigital.screenmatch.service.ConsumoApi;
 import br.com.swgdigital.screenmatch.service.ConverteDados;
@@ -39,6 +36,9 @@ public class Program {
                 3 - Listar séries buscadas
                 4 - Buscar série por título
                 5 - Buscar séries por ator
+                6 - Top 5 Séries
+                7 - Buscar séries pela categoria
+                8 - Buscar séries por avaliação e temporadas
                 
                 0 - Sair                                 
                 """;
@@ -62,6 +62,15 @@ public class Program {
                     break;
                 case 5:
                     buscarSeriesPorAtor();
+                    break;
+                case 6:
+                    buscarTop5Series();
+                    break;
+                case 7:
+                    buscarSeriesPorCategoria();
+                    break;
+                case 8:
+                    buscarSeriesPorFiltros();
                     break;
                 case 0:
                     IO.println("Saindo...");
@@ -155,6 +164,38 @@ public class Program {
 
         IO.println("Séries em que " + nomeAutor + " trabalhou:");
         seriesEncontradas.forEach(s -> IO.println(s.getTitle() + " avaliação: " + s.getRate()));
+    }
+
+    private void buscarTop5Series() {
+        List<Serie> seriesTop = serieRepository.findTop5ByOrderByRateDesc();
+
+        seriesTop.forEach(s -> IO.println(s.getTitle() + " avaliação: " + s.getRate()));
+     }
+
+     private void buscarSeriesPorCategoria() {
+        IO.println("Escolha uma categoria:");
+        String nomeCategoria = sc.nextLine();
+        Category categoria = Category.fromPortugues(nomeCategoria);
+        List<Serie> seriesPorCategoria = serieRepository.findByGenre(categoria);
+
+        IO.println("Séries da categoria " + nomeCategoria + ":");
+        seriesPorCategoria.forEach(IO::println);
+     }
+
+    private void buscarSeriesPorFiltros() {
+
+        IO.println("Avaliação mínima:");
+        Double minRate = sc.nextDouble();
+
+        IO.println("Número máximo de temporadas:");
+        Integer maxTemporadas = sc.nextInt();
+        sc.nextLine(); // consome a quebra de linha que sobra do nextInt
+
+        List<Serie> seriesFiltradas = serieRepository.seriesPorTemporadaEAvaliacao(minRate, maxTemporadas);
+
+        seriesFiltradas.forEach(s -> IO.println(s.getTitle()
+                + " avaliação: " + s.getRate()
+                + " temporadas: " + s.getTotalSeasons()));
     }
 
 }
